@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+
+  postgres-db:
+    image: postgres:16
+    container_name: container-postgres
+    environment:
+      POSTGRES_USER: samauser
+      POSTGRES_PASSWORD: passer123
+      POSTGRES_DB: samamicrodb
+    ports:
+      - "5433:5432" # port local:port container
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - dbnet
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U samauser -d samamicrodb"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: container-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@samamicroservice.dev
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "82:80"
+    depends_on:
+      - postgres-db
+    restart: unless-stopped
+    networks:
+      - dbnet
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  dbnet:
